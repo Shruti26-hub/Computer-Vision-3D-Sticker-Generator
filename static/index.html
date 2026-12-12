@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticker3D AR — Mobile Camera &amp; Hand Gesture Studio</title>
+  <link rel="stylesheet" href="/static/styles.css?v=3" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">3D</div>
+        <div>
+          <h1>Sticker3D AR</h1>
+          <p>Mobile Cam + Hand Gesture Pop-Out</p>
+        </div>
+      </div>
+
+      <!-- 1. Mobile Camera Setup -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1. Mobile Camera</h2>
+          <span id="camStatusPill" class="pill pill-demo">Demo</span>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-tab="webcam">GlideX / Webcam</button>
+          <button class="tab" data-tab="ip">Phone IP URL</button>
+          <button class="tab" data-tab="demo">Demo / Photo</button>
+        </div>
+
+        <div id="tab-webcam" class="tab-body active">
+          <div class="row">
+            <select id="webcamSelect"></select>
+            <button id="scanCamBtn" class="btn btn-secondary" title="Scan virtual/USB cameras">Scan</button>
+          </div>
+          <button id="connectWebcamBtn" class="btn btn-primary full">Connect Mobile Webcam</button>
+          <p class="hint">
+            Use this for <strong>ASUS GlideX SharedCam</strong>, <strong>Iriun</strong>, <strong>DroidCam</strong>, or <strong>Phone Link</strong> (no URL needed).
+          </p>
+        </div>
+
+        <div id="tab-ip" class="tab-body">
+          <input id="ipUrlInput" type="text" placeholder="http://192.168.1.50:8080/video" />
+          <button id="connectIpBtn" class="btn btn-primary full">Connect Phone Stream</button>
+          <p class="hint">
+            Only for Wi-Fi stream apps like <strong>IP Webcam</strong> (Android): tap <em>Start server</em> in that app and enter its <code>http://.../video</code> URL.
+          </p>
+        </div>
+
+        <div id="tab-demo" class="tab-body">
+          <div class="row">
+            <button id="demoBtn" class="btn btn-secondary half">Demo Desk</button>
+            <label class="btn btn-secondary half file-btn">
+              Upload Photo
+              <input id="uploadInput" type="file" accept="image/*" hidden />
+            </label>
+          </div>
+          <p class="hint">Test sticker segmentation &amp; 3D pop-out immediately without a phone attached.</p>
+        </div>
+
+        <label class="toggle-row">
+          <input id="mirrorToggle" type="checkbox" />
+          <span>Mirror Camera Feed (Selfie Mode)</span>
+        </label>
+      </section>
+
+      <!-- 2. Sticker Capture & 3D Mesh -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>2. Sticker &rarr; 3D Render</h2>
+          <span id="meshStats" class="muted">No mesh</span>
+        </div>
+
+        <div class="row">
+          <button id="autoCaptureBtn" class="btn btn-accent grow">Auto-Capture Sticker</button>
+          <button id="clearStickerBtn" class="btn btn-ghost" title="Clear active sticker">Clear</button>
+        </div>
+
+        <div class="row">
+          <button id="selectBoxModeBtn" class="btn btn-secondary grow">Draw Box on Sticker</button>
+          <a id="downloadGlbBtn" class="btn btn-secondary disabled" href="/api/sticker/export.glb" download="sticker_3d.glb">
+            Export .GLB
+          </a>
+        </div>
+        <p class="hint" id="captureHint">Point your phone camera at a sticker, then click Auto-Capture or draw a box around it.</p>
+      </section>
+
+      <!-- 3. Hand Signals & Zoom -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2>3. Hand Signal HUD</h2>
+          <span id="popBadge" class="pill pill-idle">Docked</span>
+        </div>
+
+        <div class="telemetry-grid">
+          <div class="stat-box">
+            <span class="stat-label">Hand Signal</span>
+            <strong id="gestureName">Waiting...</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">3D Zoom</span>
+            <strong id="zoomValue">1.00x</strong>
+          </div>
+        </div>
+
+        <ul class="gesture-guide">
+          <li><span>&#9995; Open Palm</span><span>Pop Out / Stop 360&deg; Spin</span></li>
+          <li><span>&#129295; Thumb + Index</span><span>Joined = 1.0x / Spread = Zoom</span></li>
+          <li><span>&#129304; Rock Sign</span><span>Toggle 360&deg; Spin</span></li>
+          <li><span>&#128077; Thumbs Up</span><span>Stop Spin &amp; Reset Zoom</span></li>
+          <li><span>&#9994; Closed Fist</span><span>Cancel / Clear Sticker</span></li>
+        </ul>
+
+        <div class="row manual-controls">
+          <button class="btn btn-secondary" data-override="pop">Pop</button>
+          <button class="btn btn-secondary" data-override="toggle_spin">Spin</button>
+          <button class="btn btn-secondary" data-override="zoom_in">+Zoom</button>
+          <button class="btn btn-secondary" data-override="zoom_out">-Zoom</button>
+          <button class="btn btn-ghost" data-override="reset">Reset</button>
+        </div>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+    </aside>
+
+    <!-- AR Viewport -->
+    <main class="stage" id="stage">
+      <canvas id="videoCanvas"></canvas>
+      <canvas id="threeCanvas"></canvas>
+      <canvas id="overlayCanvas"></canvas>
+
+      <div class="hud-top">
+        <div class="hud-chip" id="wsChip">Connecting...</div>
+        <div class="hud-chip" id="anchorChip">No sticker locked</div>
+      </div>
+
+      <div class="hud-bottom" id="dragHint">
+        Drag on the 3D sticker to rotate manually, or signal with your hand in front of your phone camera.
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/app.js?v=7"></script>
+</body>
+</html>
