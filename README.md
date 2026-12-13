@@ -53,18 +53,38 @@ flowchart LR
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Quick Start (Clone & Run Locally)
 
-### Option 1 — One-Click Windows Launcher
-Double-click `start_app.bat` to start the FastAPI server and automatically open **http://127.0.0.1:8000**.
+### 1. Clone the repository & install dependencies
 
-### Option 2 — Run from PowerShell
+**Windows (PowerShell):**
 ```powershell
-.\.venv\Scripts\python.exe app.py --open
+git clone https://github.com/Shruti26-hub/Computer-Vision-3D-Sticker-Generator.git
+cd Computer-Vision-3D-Sticker-Generator
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
+**macOS / Linux:**
+```bash
+git clone https://github.com/Shruti26-hub/Computer-Vision-3D-Sticker-Generator.git
+cd Computer-Vision-3D-Sticker-Generator
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Start the local server
+
+- **Windows one-click (after `.venv` is set up):** Double-click `start_app.bat`
+- **Or from terminal:**
+  ```powershell
+  python app.py --open
+  ```
+
 > [!TIP]
-> Omit `--open` if you prefer to open **http://127.0.0.1:8000** manually in Chrome or Edge. No phone attached? Switch to the **Demo / Photo** tab and click **Demo Desk** or **Upload Photo** to test immediately.
+> Omit `--open` if you prefer to open `http://127.0.0.1:8000` manually in Chrome or Edge *(note: `127.0.0.1:8000` is your local machine, so it only opens after you start the server locally)*. No phone attached? Switch to the **Demo / Photo** tab and click **Demo Desk** or **Upload Photo** to test immediately.
 
 ---
 
@@ -147,6 +167,7 @@ Double-click `start_app.bat` to start the FastAPI server and automatically open 
 ```text
 computer vision sticker project/
 ├── app.py                        # FastAPI server, REST API & WebSocket stream
+├── requirements.txt              # Python dependencies for local setup
 ├── start_app.bat                 # Windows one-click launcher (--open)
 ├── models/
 │   └── hand_landmarker.task      # MediaPipe HandLandmarker model
